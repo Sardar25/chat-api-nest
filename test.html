@@ -1,0 +1,45 @@
+<script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+
+<div>
+  <h1>Logged In User</h1>
+  <h1 id="name-h1"></h1>
+</div>
+
+<input id="msg" />
+<button onclick="send()">Send</button>
+
+<div
+  id="msg-container"
+  style="border: 1px solid red; padding: 2; margin-top: 12"
+></div>
+
+<script>
+  let name = localStorage.getItem('name');
+  let token = localStorage.getItem('token');
+  document.getElementById('name-h1').innerText = name;
+  const socket = io('http://localhost:5000', {
+    auth: {
+      token,
+    },
+  });
+
+  socket.on('connect', () => {
+    console.log('Connected:', socket.id);
+  });
+
+  socket.on('message', (msg) => {
+    console.log('Received from server:', msg);
+    const parent = document.getElementById('msg-container');
+    const child = document.createElement('h1');
+    child.innerText = `${msg.sender.name}: ${msg.content}`;
+    parent.appendChild(child);
+  });
+
+  function send() {
+    const value = document.getElementById('msg').value;
+    socket.emit('message', {
+      message: value,
+      groupId: '09fd54de-a35b-4ba4-92bd-2befc2697804',
+    });
+  }
+</script>
